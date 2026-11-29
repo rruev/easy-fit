@@ -1,4 +1,6 @@
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 import Icon from '@expo/vector-icons/MaterialIcons';
 
 import Screen from '../components/Screen';
@@ -19,7 +21,13 @@ export default function WorkoutDetailsScreen({ route, navigation }) {
     const isTimerNav = route?.params?.isTimerNav;
     const workoutId = route?.params?.workoutId;
 
-    const { item: workout, loading: workoutLoading } = useItem(workoutService, workoutId);
+    const { item: workout, loading: workoutLoading, fetchItem } = useItem(workoutService, workoutId);
+    
+    useFocusEffect(
+        useCallback(() => {
+            fetchItem();
+        }, [])
+    );
 
     const accent = workout?.category?.color;
 

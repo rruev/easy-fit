@@ -115,7 +115,7 @@ export default function AddEditScreen({ navigation, route }) {
                 text: 'Delete',
                 style: 'destructive',
                 onPress: async () => {
-                    if (await deleteItem(workoutId)) navigation.goBack();
+                    if (await deleteItem(workoutId)) navigation.getParent()?.goBack();
                 },
             },
         ]);
