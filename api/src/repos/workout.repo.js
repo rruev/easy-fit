@@ -58,6 +58,7 @@ export const update = async (workoutId, userId, data) => {
         data: {
             ...data,
             exercises: {
+                deleteMany: {},
                 create: data.exercises || []
             }
         }

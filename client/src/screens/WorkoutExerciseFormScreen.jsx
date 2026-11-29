@@ -72,7 +72,7 @@ export default function WorkoutExerciseFormScreen({ route, navigation }) {
                     variant="danger"
                     icon="delete-outline"
                     onPress={() => {
-                        removeExercise(exercise.id);
+                        removeExercise(exercise.exerciseId);
                         navigation.pop(2);
                     }}
                 />

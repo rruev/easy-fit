@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { createContext, useState, useMemo, useCallback } from 'react';
 
 export const ExerciseContext = createContext();
 
@@ -6,19 +6,19 @@ export const ExerciseProvider = ({ children }) => {
     const [exercises, setExercises] = useState([]);
 
     const addExercise = useCallback(
-        (exercise) => setExercises((prev) => [...prev, exercise]),
-        []
+        (exercise) => setExercises((prev) =>
+            prev.some((e) => e.exerciseId === exercise.exerciseId) ? prev : [...prev, exercise]),
     );
 
     const removeExercise = useCallback(
-        (exerciseId) => setExercises((prev) => prev.filter((e) => e.id !== exerciseId)),
+        (exerciseId) => setExercises((prev) => prev.filter((e) => e.exerciseId !== exerciseId)),
         []
     );
 
     const updateExercise = useCallback(
         (updatedExercise) =>
             setExercises((prev) =>
-                prev.map((e) => (e.id === updatedExercise.id ? updatedExercise : e))
+                prev.map((e) => (e.exerciseId === updatedExercise.exerciseId ? updatedExercise : e))
             ),
         []
     );
@@ -28,14 +28,14 @@ export const ExerciseProvider = ({ children }) => {
         []
     );
 
-    const value = useMemo(() => ({ 
-        exercises, 
-        setExercises, 
-        addExercise, 
+    const value = useMemo(() => ({
+        exercises,
+        setExercises,
+        addExercise,
         removeExercise,
         updateExercise,
         replaceExercises
-     }), [exercises, addExercise, removeExercise, updateExercise, replaceExercises]);
+    }), [exercises, addExercise, removeExercise, updateExercise, replaceExercises]);
 
     return (
         <ExerciseContext.Provider value={value}>

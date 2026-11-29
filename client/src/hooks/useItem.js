@@ -87,7 +87,7 @@ export default function useItem(service, itemId, addMode = false) {
             updateList(items => items.filter(item => item.id !== id));
             return true;
         } catch (error) {
-            console.error(error);
+            console.error(JSON.stringify(error.response.data));
             setError(error);
             return false;
         } finally {
