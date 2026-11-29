@@ -54,7 +54,7 @@ export default function useItem(service, itemId, addMode = false) {
             updateList(items => [...items, newItem]);
             return true;
         } catch (error) {
-            console.error(error);
+            console.error(JSON.stringify(error.response.data));
             setError(error);
             return false;
         } finally {
@@ -71,7 +71,7 @@ export default function useItem(service, itemId, addMode = false) {
             updateList(items => items.map(item => item.id === itemId ? updatedItem : item));
             return true;
         } catch (error) {
-            console.error(error);
+            console.error(JSON.stringify(error.response.data));
             setError(error);
             return false;
         } finally {

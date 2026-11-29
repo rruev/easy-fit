@@ -6,49 +6,55 @@ import TextField from '../components/TextField';
 import Chip from '../components/Chip';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import ManageCategories from '../components/ManageCategories';
 import CategoryForm from '../components/CategoryForm';
 
 import { useEffect, useState } from 'react';
 import useCategories from '../hooks/useCategories';
 import useItem from '../hooks/useItem';
+import useCategoryManager from '../hooks/useCategoryManager';
 import { exerciseCategoriesService } from '../services';
 import { exerciseService } from '../services';
 import { spacing } from '../theme';
 
 
 export default function ExerciseFormScreen({ navigation, route }) {
-    // No exerciseId means we are adding a new exercise
     const exerciseId = route.params?.exerciseId;
     const addMode = exerciseId ? false : true;
-    const { item: exercise, loading: exerciseLoading, createItem, updateItem, deleteItem } = useItem(exerciseService, exerciseId, addMode);
-    const { categories, loading: categoriesLoading, addCategory, error: categoriesError, updateCategory, deleteCategory } = useCategories(exerciseCategoriesService);
+    const {
+        item: exercise,
+        loading: exerciseLoading,
+        createItem,
+        updateItem,
+        deleteItem
+    } = useItem(exerciseService, exerciseId, addMode);
+    const {
+        categories,
+        loading: categoriesLoading,
+        addCategory,
+        error: categoriesError,
+        updateCategory,
+        deleteCategory
+    } = useCategories(exerciseCategoriesService);
+    const {
+        showCategoryForm,
+        managingCategories,
+        editingCategory,
+        closeCategoryForm,
+        toggleCategoryForm,
+        toggleManagingCategories,
+        handleCategoryEdit,
+        handleCategoryDelete,
+    } = useCategoryManager();
 
     const [name, setName] = useState(exercise?.name || '');
     const [selectedCategory, setSelectedCategory] = useState(exercise?.category || '');
-
-    const [showCategoryForm, setShowCategoryForm] = useState(false);
-    const [managingCategories, setManagingCategories] = useState(false);
-    const [editingCategory, setEditingCategory] = useState(null);
     const [validationError, setValidationError] = useState(null);
 
     useEffect(() => {
         setName(exercise?.name || '');
         setSelectedCategory(exercise?.category?.id || '');
     }, [exercise]);
-
-    const closeCategoryForm = () => {
-        setShowCategoryForm(false);
-        setEditingCategory(null);
-    };
-
-    const toggleCategoryForm = () => {
-        if (showCategoryForm && !editingCategory) {
-            closeCategoryForm();
-        } else {
-            setEditingCategory(null);
-            setShowCategoryForm(true);
-        }
-    };
 
     const handleChangeName = (text) => {
         setValidationError(null);
@@ -71,15 +77,13 @@ export default function ExerciseFormScreen({ navigation, route }) {
         }
         setValidationError(null);
 
-        if (exerciseId) {
-            await updateItem({ name, categoryId: selectedCategory });
-        } else {
-            await createItem({ name, categoryId: selectedCategory });
-        }
-        navigation.goBack();
+        const data = { name, categoryId: selectedCategory };
+
+        const success = exerciseId ? await updateItem(data) : await createItem(data);
+        if (success) navigation.goBack();
     };
 
-    const onExerciseDelete = async () => {
+    const handleExerciseDelete = async () => {
         Alert.alert(
             'Delete',
             'Are you sure you want to delete this exercise?',
@@ -89,21 +93,6 @@ export default function ExerciseFormScreen({ navigation, route }) {
                     text: 'Delete', style: 'destructive', onPress: async () => {
                         await deleteItem(exerciseId);
                         navigation.goBack();
-                    }
-                }
-            ]
-        );
-    };
-
-    const onCategoryDelete = async (categoryId) => {
-        Alert.alert(
-            'Delete',
-            'Are you sure you want to delete this category?',
-            [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: 'Delete', style: 'destructive', onPress: async () => {
-                        await deleteCategory(categoryId);
                     }
                 }
             ]
@@ -135,43 +124,30 @@ export default function ExerciseFormScreen({ navigation, route }) {
                         />
                     ))}
                 </View>
-                {validationError?.category && <AppText variant="error">{validationError.category}</AppText>}
+                {validationError?.category &&
+                    <AppText variant="error">{validationError.category}</AppText>}
                 <View style={styles.categoryActions}>
                     <Chip label="+ Add category" onPress={toggleCategoryForm} />
                     <Chip
                         label={managingCategories ? 'Done managing' : 'Manage categories'}
-                        onPress={() => {
-                            setManagingCategories(!managingCategories);
-                            if (editingCategory) closeCategoryForm();
-                        }}
+                        onPress={toggleManagingCategories}
                     />
                 </View>
             </View>
 
             {managingCategories && (
                 <Card style={styles.group}>
-                    <AppText variant="subheading">Manage categories</AppText>
-                    {categories.map((category) => (
-                        <View key={category.id} style={styles.categoryRow}>
-                            <View style={styles.categoryName}>
-                                <AppText>{category.name}</AppText>
-                            </View>
-                            <Chip label="Edit" onPress={() => {
-                                setEditingCategory(category);
-                                setShowCategoryForm(true);
-                            }} />
-                            <Chip label="Delete" onPress={() => {
-                                closeCategoryForm();
-                                onCategoryDelete(category.id);
-                            }} />
-                        </View>
-                    ))}
+                    <ManageCategories
+                        categories={categories}
+                        onEdit={handleCategoryEdit}
+                        onDelete={handleCategoryDelete}
+                        handleDelete={deleteCategory}
+                    />
                 </Card>
             )}
 
             {showCategoryForm &&
                 <View style={styles.group}>
-                    {editingCategory && <AppText variant="caption" muted>Editing is not available yet.</AppText>}
                     <CategoryForm
                         key={editingCategory?.id ?? 'new'}
                         category={editingCategory}
@@ -189,7 +165,13 @@ export default function ExerciseFormScreen({ navigation, route }) {
                 loading={exerciseLoading}
                 disabled={exerciseLoading || validationError}
             />
-            {exercise && <Button title="Delete exercise" variant="danger" icon="delete-outline" onPress={onExerciseDelete} />}
+            {exercise &&
+                <Button
+                    title="Delete exercise"
+                    variant="danger"
+                    icon="delete-outline"
+                    onPress={handleExerciseDelete}
+                />}
         </Screen>
     );
 }
@@ -206,14 +188,6 @@ const styles = StyleSheet.create({
     categoryActions: {
         flexDirection: 'row',
         gap: spacing.sm,
-    },
-    categoryRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-    categoryName: {
-        flex: 1,
     },
     row: {
         flexDirection: 'row',

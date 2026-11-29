@@ -9,9 +9,14 @@ import Chip from '../components/Chip';
 import SectionHeader from '../components/SectionHeader';
 import ExerciseRow from '../components/ExerciseRow';
 import Button from '../components/Button';
+import Card from '../components/Card';
+import ManageCategories from '../components/ManageCategories';
+import CategoryForm from '../components/CategoryForm';
 
 import useCategories from '../hooks/useCategories';
+import useCategoryManager from '../hooks/useCategoryManager';
 import useItem from '../hooks/useItem';
+import useExercises from '../hooks/useExercises';
 import { workoutCategoriesService, workoutService } from '../services';
 import { colors, spacing } from '../theme';
 
@@ -19,8 +24,37 @@ export default function AddEditScreen({ navigation, route }) {
     const workoutId = route.params?.workoutId;
     const addMode = !workoutId;
 
-    const { item: workout, loading, error, createItem, updateItem, deleteItem } = useItem(workoutService, workoutId, addMode);
-    const { categories, loading: categoriesLoading, error: categoriesError } = useCategories(workoutCategoriesService);
+    const {
+        item: workout,
+        loading,
+        error,
+        createItem,
+        updateItem,
+        deleteItem
+    } = useItem(workoutService, workoutId, addMode);
+    const {
+        categories,
+        loading: categoriesLoading,
+        error: categoriesError,
+        addCategory,
+        updateCategory,
+        deleteCategory
+    } = useCategories(workoutCategoriesService);
+    const {
+        showCategoryForm,
+        managingCategories,
+        editingCategory,
+        closeCategoryForm,
+        toggleCategoryForm,
+        toggleManagingCategories,
+        handleCategoryEdit,
+        handleCategoryDelete,
+    } = useCategoryManager();
+    const {
+        exercises,
+        removeExercise,
+        replaceExercises
+    } = useExercises();
 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -32,12 +66,25 @@ export default function AddEditScreen({ navigation, route }) {
             setName(workout.name);
             setDescription(workout.description ?? '');
             setSelectedCategory(workout.categoryId);
+
+            const exercises = workout?.exercises.map(exercise => ({
+                exerciseId: exercise.exerciseId,
+                name: exercise.exercise.name,
+                position: exercise.position,
+                sets: exercise.sets,
+                target: exercise.target,
+                targetType: exercise.targetType,
+                rest: exercise.restSeconds
+            }));
+            replaceExercises(exercises);
         }
+
+        return () => replaceExercises([]);
     }, [workout]);
 
     const handleSubmit = async () => {
         if (loading || (!addMode && !workout)) return;
-        
+
         if (!name.trim()) {
             setValidationError('Name is required');
             return;
@@ -48,7 +95,15 @@ export default function AddEditScreen({ navigation, route }) {
         }
         setValidationError(null);
 
-        const data = { name: name.trim(), description, categoryId: selectedCategory };
+        const exercisesPrepared = exercises.map((exercise, index) => ({
+            exerciseId: exercise.exerciseId,
+            position: index + 1,
+            sets: exercise.sets,
+            target: exercise.target,
+            targetType: exercise.targetType,
+            restSeconds: exercise.rest
+        }));
+        const data = { name: name.trim(), description, categoryId: selectedCategory, exercises: exercisesPrepared };
         const succeeded = addMode ? await createItem(data) : await updateItem(data);
         if (succeeded) navigation.goBack();
     };
@@ -92,11 +147,36 @@ export default function AddEditScreen({ navigation, route }) {
                 </View>
                 {categoriesError && <AppText variant="error">Unable to load categories.</AppText>}
                 <View style={styles.categoryActions}>
-                    <Chip label="+ Add category" />
-                    <Chip label="Manage categories" />
+                    <Chip label="+ Add category" onPress={toggleCategoryForm} />
+                    <Chip
+                        label={managingCategories ? "Done managing" : "Manage categories"}
+                        onPress={toggleManagingCategories}
+                    />
                 </View>
-                <AppText variant="caption" muted>Category management is not available yet.</AppText>
             </View>
+
+            {managingCategories && (
+                <Card style={styles.group}>
+                    <ManageCategories
+                        categories={categories}
+                        onEdit={handleCategoryEdit}
+                        onDelete={handleCategoryDelete}
+                        handleDelete={deleteCategory}
+                    />
+                </Card>
+            )}
+            {showCategoryForm && (
+                <View style={styles.group}>
+                    <CategoryForm
+                        key={editingCategory?.id ?? 'new'}
+                        category={editingCategory}
+                        onCancel={closeCategoryForm}
+                        onAction={editingCategory ? updateCategory : addCategory}
+                        loading={categoriesLoading}
+                        error={editingCategory ? null : categoriesError}
+                    />
+                </View>
+            )}
 
             <TextField
                 label="Description"
@@ -112,29 +192,29 @@ export default function AddEditScreen({ navigation, route }) {
                     actionLabel="Add"
                     onActionPress={() => navigation.navigate('SelectWorkoutExercise')}
                 />
-                {(workout?.exercises ?? []).map((exercise) => (
+                {exercises.map((exercise, index) => (
                     <View key={exercise.exerciseId} style={styles.exerciseItem}>
                         <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={`Edit ${exercise.exercise.name}`}
+                            accessibilityLabel={`Edit ${exercise.name}`}
                             onPress={() => navigation.navigate('WorkoutExerciseForm', {
                                 exercise: {
                                     ...exercise,
-                                    name: exercise.exercise.name,
+                                    name: exercise.name,
                                     target: `${exercise.target} ${exercise.targetType}`,
-                                    rest: exercise.restSeconds,
+                                    rest: exercise.rest,
                                 },
                                 mode: 'edit',
                             })}
                             style={styles.exerciseRow}
                         >
-                            <ExerciseRow exercise={exercise} />
+                            <ExerciseRow exercise={exercise} position={index + 1} />
                         </Pressable>
                         <Pressable
                             accessibilityRole="button"
-                            accessibilityLabel={`Remove ${exercise.exercise.name}`}
+                            accessibilityLabel={`Remove ${exercise.name}`}
                             accessibilityState={{ disabled: true }}
-                            disabled
+                            onPress={() => removeExercise(exercise.exerciseId)}
                             style={styles.removeButton}
                         >
                             <Icon name="delete-outline" size={22} color={colors.danger} />

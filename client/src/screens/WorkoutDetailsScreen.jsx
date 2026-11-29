@@ -49,7 +49,7 @@ export default function WorkoutDetailsScreen({ route, navigation }) {
 
             <SectionHeader title="Exercises" />
             {workout?.exercises.map((exercise) => (
-                <ExerciseRow key={exercise.exerciseId} exercise={exercise} />
+                <ExerciseRow key={exercise.exerciseId} exercise={{ ...exercise, name: exercise.exercise.name }} />
             ))}
 
             {isTimerNav ? (

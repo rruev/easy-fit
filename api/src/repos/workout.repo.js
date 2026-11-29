@@ -55,7 +55,12 @@ export const getById = async (workoutId, userId) => {
 export const update = async (workoutId, userId, data) => {
     return prisma.workout.update({
         where: { id: workoutId, userId: userId },
-        data,
+        data: {
+            ...data,
+            exercises: {
+                create: data.exercises || []
+            }
+        }
     });
 };
 
