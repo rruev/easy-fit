@@ -2,21 +2,32 @@ import { View, StyleSheet } from 'react-native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
-// import Card from '../components/Card';
+import Card from '../components/Card';
 // import ProgressBar from '../components/ProgressBar';
 import SectionHeader from '../components/SectionHeader';
 import ScheduleItem from '../components/ScheduleItem';
-import { getWorkoutById, today } from '../data/mockData';
+
+import useSchedule from '../hooks/useSchedule';
 import { spacing } from '../theme';
 
 export default function TodayScreen({ navigation }) {
-    const openWorkout = () =>
-        navigation.navigate('TimerNavigator', { screen: 'WorkoutDetails', params: { isTimerNav: true } });
+    const { schedule } = useSchedule();
+
+    const today = new Date().toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    });
+    const todayIndex = (new Date().getDay() + 6) % 7;
+    const todayWorkouts = schedule?.workouts?.filter((item) => item.day === todayIndex) ?? [];
+
+    const openWorkout = (workoutId) =>
+        navigation.navigate('TimerNavigator', { screen: 'WorkoutDetails', params: { isTimerNav: true, workoutId } });
 
     return (
         <Screen scroll>
             <View style={styles.header}>
-                <AppText variant="caption" muted>{today.label.toUpperCase()}</AppText>
+                <AppText variant="caption" muted>{today.toUpperCase()}</AppText>
                 <AppText variant="title">Welcome to Easy Fit!</AppText>
             </View>
 
@@ -28,16 +39,22 @@ export default function TodayScreen({ navigation }) {
                 />
             </Card> */}
 
-            <SectionHeader title="Today's schedule" actionLabel="Add" />
-            {today.schedule.map((item) => (
-                <ScheduleItem
-                    key={item.id}
-                    time={item.time}
-                    workout={getWorkoutById(item.workoutId)}
-                    status={item.status}
-                    onPress={openWorkout}
-                />
-            ))}
+            <SectionHeader title="Today's schedule" />
+            {todayWorkouts.length === 0 ? (
+                <Card>
+                    <AppText muted>No workouts scheduled for today.</AppText>
+                </Card>
+            ) : (
+                todayWorkouts.map((item) => (
+                    <ScheduleItem
+                        key={item.scheduleWorkoutId}
+                        scheduleWorkoutId={item.scheduleWorkoutId}
+                        workout={item.workout}
+                        status={item.completed}
+                        onPress={() => openWorkout(item.workout.id)}
+                    />
+                ))
+            )}
         </Screen>
     );
 }

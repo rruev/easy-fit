@@ -12,7 +12,7 @@ export const getSchedule = async () => {
 
 export const createOrUpdate = async (schedule, scheduleId) => {
   try {
-    const response = await api.post(`/schedule${scheduleId ? `/${scheduleId}` : ''}`, schedule);
+    const response = await api.post(`/schedule${scheduleId ? `?scheduleId=${scheduleId}` : ''}`, schedule);
     return response.data;
   } catch (error) {
     console.error('Error creating or updating schedule:', error);

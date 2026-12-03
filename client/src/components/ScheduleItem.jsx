@@ -1,21 +1,44 @@
-import { View, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialIcons';
 
 import Card from './Card';
 import AppText from './AppText';
+
+import useSchedule from '../hooks/useSchedule';
 import { categoryColors, colors, spacing } from '../theme';
 
 const statusIcons = {
-    done: { name: 'check-circle', color: colors.success },
-    next: { name: 'play-circle-filled', color: colors.primary },
-    upcoming: { name: 'radio-button-unchecked', color: colors.textMuted },
+    completed: { name: 'check-circle', color: colors.success },
+    notCompleted: { name: 'radio-button-unchecked', color: colors.textMuted },
 };
 
-export default function ScheduleItem({ workout, status = 'upcoming', onPress }) {
-    const statusIcon = statusIcons[status] ?? statusIcons.upcoming;
-    // API workouts carry a category object; mock data uses a plain string
-    const categoryName = workout.category?.name ?? workout.category;
-    const stripeColor = workout.category?.color ?? workout.color ?? categoryColors[categoryName];
+export default function ScheduleItem({ scheduleWorkoutId, workout, status, onPress }) {
+    const { schedule, createOrUpdate } = useSchedule();
+
+    const statusIcon = status ? statusIcons.completed : statusIcons.notCompleted;
+    const categoryName = workout.category?.name ?? '';
+    const stripeColor = workout.category?.color ?? categoryColors[categoryName];
+
+    const removeWorkout = async () => {
+        const workouts = schedule?.workouts?.map((workout) => ({
+            scheduleWorkoutId: workout.scheduleWorkoutId,
+            workoutId: workout.workoutId,
+            day: workout.day,
+            completed: workout.completed
+        }));
+        const updatedWorkouts = workouts.filter((w) => w.scheduleWorkoutId !== scheduleWorkoutId);
+        await createOrUpdate({ ...schedule, workouts: updatedWorkouts }, schedule?.id);
+    };
+
+    const toggleCompleted = async () => {
+        const workouts = schedule?.workouts?.map((workout) => ({
+            scheduleWorkoutId: workout.scheduleWorkoutId,
+            workoutId: workout.workoutId,
+            day: workout.day,
+            completed: workout.scheduleWorkoutId === scheduleWorkoutId ? !workout.completed : workout.completed
+        }));
+        await createOrUpdate({ ...schedule, workouts }, schedule?.id);
+    };
 
     return (
         <View style={styles.row}>
@@ -23,6 +46,9 @@ export default function ScheduleItem({ workout, status = 'upcoming', onPress }) 
                 onPress={onPress}
                 style={[styles.card, status === 'next' && styles.cardNext]}
             >
+                <Pressable onPress={removeWorkout} hitSlop={8}>
+                    <Icon name="delete" size={24} color={colors.danger} />
+                </Pressable>
                 <View style={[styles.stripe, { backgroundColor: stripeColor }]} />
                 <View style={styles.info}>
                     <AppText variant="subheading">{workout.name}</AppText>
@@ -30,7 +56,9 @@ export default function ScheduleItem({ workout, status = 'upcoming', onPress }) 
                         {categoryName} · {workout.duration} min
                     </AppText>
                 </View>
-                <Icon name={statusIcon.name} size={26} color={statusIcon.color} />
+                <Pressable onPress={toggleCompleted} hitSlop={8}>
+                    <Icon name={statusIcon.name} size={26} color={statusIcon.color} />
+                </Pressable>
             </Card>
         </View>
     );

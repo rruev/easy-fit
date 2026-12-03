@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
@@ -16,11 +16,12 @@ export default function WeekScreen({ navigation }) {
     const { schedule, loading } = useSchedule();
     const [selectedDay, setSelectedDay] = useState('sat');
 
-    const scrollRef = useRef(null);
-    const dayOffsets = useRef({});
-
     const unscheduled = schedule?.workouts?.filter((item) => item.day == null) ?? [];
     const scheduledItems = schedule?.workouts?.filter((item) => item.day != null) ?? [];
+
+    const selectedDayIndex = weekDays.findIndex((day) => day.key === selectedDay);
+    const selectedDayLabel = weekDays[selectedDayIndex]?.label ?? '';
+    const dayItems = scheduledItems.filter((item) => item.day === selectedDayIndex);
 
     const openWorkout = (workoutId) =>
         navigation.navigate('TimerNavigator', { screen: 'WorkoutDetails', params: { isTimerNav: true, workoutId } });
@@ -28,13 +29,8 @@ export default function WeekScreen({ navigation }) {
     const openAddWorkout = () =>
         navigation.navigate('TimerNavigator', { screen: 'AddWorkout' });
 
-    const handleSelectDay = (dayKey) => {
-        setSelectedDay(dayKey);
-        scrollRef.current?.scrollTo({ y: dayOffsets.current[dayKey] ?? 0, animated: true });
-    };
-
     return (
-        <Screen>
+        <Screen scroll={true}>
             <View style={styles.content}>
                 <SectionHeader title="Unscheduled" actionLabel="Add" onActionPress={openAddWorkout} />
                 {loading && <ActivityIndicator size="small" color={colors.primary} />}
@@ -45,7 +41,8 @@ export default function WeekScreen({ navigation }) {
                 ) : (
                     unscheduled.map((workout) => (
                         <ScheduleItem
-                            key={workout.id}
+                            key={workout.scheduleWorkoutId}
+                            scheduleWorkoutId={workout.scheduleWorkoutId}
                             workout={workout.workout}
                             status={workout.completed}
                             onPress={() => openWorkout(workout.workout.id)}
@@ -53,44 +50,27 @@ export default function WeekScreen({ navigation }) {
                     ))
                 )}
 
-                <DaySelector days={weekDays} selectedKey={selectedDay} onSelect={handleSelectDay} />
+                <DaySelector days={weekDays} selectedKey={selectedDay} onSelect={setSelectedDay} />
             </View>
 
-            <ScrollView
-                ref={scrollRef}
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={false}
-            >
-                {weekDays.map((day, index) => {
-                    const dayItems = scheduledItems.filter((item) => item.day === index);
-
-                    return (
-                        <View
-                            key={day.key}
-                            style={styles.section}
-                            onLayout={(event) => {
-                                dayOffsets.current[day.key] = event.nativeEvent.layout.y;
-                            }}
-                        >
-                            <SectionHeader title={day.label} />
-                            {dayItems.length === 0 ? (
-                                <Card>
-                                    <AppText muted>Nothing scheduled. Enjoy your rest day!</AppText>
-                                </Card>
-                            ) : (
-                                dayItems.map((item) => (
-                                    <ScheduleItem
-                                        key={item.workout.id}
-                                        workout={item.workout}
-                                        status={item.completed}
-                                        onPress={() => openWorkout(item.workout.id)}
-                                    />
-                                ))
-                            )}
-                        </View>
-                    );
-                })}
-            </ScrollView>
+            <View style={styles.content}>
+                <SectionHeader title={selectedDayLabel} />
+                {dayItems.length === 0 ? (
+                    <Card>
+                        <AppText muted>Nothing scheduled. Enjoy your rest day!</AppText>
+                    </Card>
+                ) : (
+                    dayItems.map((item) => (
+                        <ScheduleItem
+                            key={item.scheduleWorkoutId ?? item.workout.id}
+                            scheduleWorkoutId={item.scheduleWorkoutId}
+                            workout={item.workout}
+                            status={item.completed}
+                            onPress={() => openWorkout(item.workout.id)}
+                        />
+                    ))
+                )}
+            </View>
         </Screen>
     );
 }
@@ -98,9 +78,6 @@ export default function WeekScreen({ navigation }) {
 const styles = StyleSheet.create({
     content: {
         padding: spacing.lg,
-        gap: spacing.lg,
-    },
-    section: {
         gap: spacing.lg,
     },
 });

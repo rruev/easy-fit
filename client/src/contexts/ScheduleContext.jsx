@@ -26,11 +26,12 @@ export const ScheduleProvider = ({ children }) => {
             try {
                 setLoading(true);
                 setError(null);
-                const data = await scheduleService.createOrUpdate(scheduleData, scheduleId);
+                await scheduleService.createOrUpdate(scheduleData, scheduleId);
+                const data = await scheduleService.getSchedule();
                 setSchedule(data);
             } catch (error) {
                 setError(error);
-                console.error('Error creating or updating schedule:', error);
+                console.error('Error creating or updating schedule:', JSON.stringify(error.response.data));
             } finally {
                 setLoading(false);
             }
@@ -40,8 +41,8 @@ export const ScheduleProvider = ({ children }) => {
             try {
                 setLoading(true);
                 setError(null);
-                const data = await scheduleService.remove(scheduleId);
-                setSchedule(data);
+                await scheduleService.remove(scheduleId);
+                setSchedule(null);
             } catch (error) {
                 setError(error);
                 console.error('Error removing schedule:', error);

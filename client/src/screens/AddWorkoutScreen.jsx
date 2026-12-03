@@ -13,7 +13,7 @@ import useSchedule from '../hooks/useSchedule';
 
 import { colors, radius, spacing } from '../theme';
 
-export default function AddWorkoutScreen() {
+export default function AddWorkoutScreen({ navigation }) {
     const { items: workouts, loading, fetchItems } = useItem(workoutService);
     const { schedule, createOrUpdate, loading: scheduleLoading } = useSchedule();
 
@@ -23,9 +23,15 @@ export default function AddWorkoutScreen() {
         }, [])
     );
 
-    const handleAddWorkout = (workoutId) => {
-        const updatedSchedule = { ...schedule, workouts: [...schedule.workouts, workoutId] };
-        createOrUpdate(updatedSchedule);
+    const handleAddWorkout = async (workoutId) => {
+        const workouts = schedule?.workouts?.map((workout) => ({
+            workoutId: workout.workoutId,
+            day: workout.day,
+            completed: workout.completed
+        }));
+        const updatedSchedule = { name: schedule.name, workouts: [...workouts, { workoutId }] };
+        await createOrUpdate(updatedSchedule, schedule?.id);
+        navigation.goBack();
     }
 
     return (
@@ -37,9 +43,19 @@ export default function AddWorkoutScreen() {
                 renderItem={({ item }) => (
                     <View style={styles.item}>
                         <WorkoutCard workout={item} details={false} />
-                        <Pressable style={styles.addButton} onPress={() => handleAddWorkout(item.id)}>
-                            <Icon name="add" size={18} color={colors.onPrimary} />
-                            <AppText variant="caption" color={colors.onPrimary}>Add</AppText>
+                        <Pressable
+                            style={styles.addButton}
+                            onPress={() => handleAddWorkout(item.id)}
+                            disabled={scheduleLoading || !schedule}
+                        >
+                            {scheduleLoading || !schedule ? (
+                                <ActivityIndicator size="small" color={colors.onPrimary} />
+                            ) : (
+                                <>
+                                    <Icon name="add" size={18} color={colors.onPrimary} />
+                                    <AppText variant="caption" color={colors.onPrimary}>Add</AppText>
+                                </>
+                            )}
                         </Pressable>
                     </View>
                 )}

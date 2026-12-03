@@ -29,7 +29,7 @@ export default function HomeNavigator() {
                     )
                 }}
             />
-            <Tab.Screen 
+            {/* <Tab.Screen 
                 name="Dashboard" 
                 component={DashboardScreen}
                 options={{
@@ -37,7 +37,7 @@ export default function HomeNavigator() {
                         <Icon name="dashboard" color={color} size={size} />
                     )
                 }}
-            />
+            /> */}
             <Tab.Screen 
                 name="Profile" 
                 component={ProfileScreen}
