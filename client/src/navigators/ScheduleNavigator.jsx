@@ -3,17 +3,18 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import TodayScreen from '../screens/TodayScreen';
 import WeekScreen from '../screens/WeekScreen';
 
+
 const Tab = createMaterialTopTabNavigator();
 
 export default function ScheduleNavigator() {
-    return(
+    return (
         <Tab.Navigator>
-            <Tab.Screen 
-                name="Today" 
+            <Tab.Screen
+                name="Today"
                 component={TodayScreen}
             />
-            <Tab.Screen 
-                name="ThisWeek" 
+            <Tab.Screen
+                name="ThisWeek"
                 component={WeekScreen}
                 options={{ title: 'This Week' }}
             />

@@ -11,8 +11,11 @@ const statusIcons = {
     upcoming: { name: 'radio-button-unchecked', color: colors.textMuted },
 };
 
-export default function ScheduleItem({ time, workout, status = 'upcoming', onPress }) {
-    const statusIcon = statusIcons[status];
+export default function ScheduleItem({ workout, status = 'upcoming', onPress }) {
+    const statusIcon = statusIcons[status] ?? statusIcons.upcoming;
+    // API workouts carry a category object; mock data uses a plain string
+    const categoryName = workout.category?.name ?? workout.category;
+    const stripeColor = workout.category?.color ?? workout.color ?? categoryColors[categoryName];
 
     return (
         <View style={styles.row}>
@@ -20,11 +23,11 @@ export default function ScheduleItem({ time, workout, status = 'upcoming', onPre
                 onPress={onPress}
                 style={[styles.card, status === 'next' && styles.cardNext]}
             >
-                <View style={[styles.stripe, { backgroundColor: categoryColors[workout.category] }]} />
+                <View style={[styles.stripe, { backgroundColor: stripeColor }]} />
                 <View style={styles.info}>
                     <AppText variant="subheading">{workout.name}</AppText>
                     <AppText variant="caption" muted>
-                        {workout.category} · {workout.duration} min
+                        {categoryName} · {workout.duration} min
                     </AppText>
                 </View>
                 <Icon name={statusIcon.name} size={26} color={statusIcon.color} />
@@ -38,9 +41,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-    },
-    time: {
-        width: 52,
     },
     card: {
         flex: 1,

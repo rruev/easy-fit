@@ -6,7 +6,7 @@ import AppText from './AppText';
 import MetaItem from './MetaItem';
 import { colors, spacing } from '../theme';
 
-export default function WorkoutCard({ workout, onPress }) {
+export default function WorkoutCard({ workout, onPress, details = true }) {
     const accent = workout.category.color
 
     return (
@@ -17,12 +17,14 @@ export default function WorkoutCard({ workout, onPress }) {
             <View style={styles.info}>
                 <AppText variant="subheading">{workout.name}</AppText>
                 <AppText variant="caption" color={accent}>{workout.category.name.toUpperCase()}</AppText>
-                <View style={styles.meta}>
-                    <MetaItem icon="schedule" label={`${workout.duration} min`} />
-                    <MetaItem icon="list" label={`${workout.exercises.length} exercises`} />
-                </View>
+                {details && (
+                    <View style={styles.meta}>
+                        <MetaItem icon="schedule" label={`${workout.duration} min`} />
+                        <MetaItem icon="list" label={`${workout.exercises.length} exercises`} />
+                    </View>
+                )}
             </View>
-            <Icon name="chevron-right" size={24} color={colors.textMuted} />
+            {details && <Icon name="chevron-right" size={24} color={colors.textMuted} />}
         </Card>
     );
 }

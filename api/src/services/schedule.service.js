@@ -8,6 +8,7 @@ export const createOrUpdate = async (data, userId, scheduleId=undefined) => {
     if (scheduleId) {
         return scheduleRepo.update(scheduleId, data, userId);
     } else {
+        data.name = "My Schedule";
         return scheduleRepo.create(data, userId);
     }
 };

@@ -2,8 +2,8 @@ import { View, StyleSheet } from 'react-native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
-import Card from '../components/Card';
-import ProgressBar from '../components/ProgressBar';
+// import Card from '../components/Card';
+// import ProgressBar from '../components/ProgressBar';
 import SectionHeader from '../components/SectionHeader';
 import ScheduleItem from '../components/ScheduleItem';
 import { getWorkoutById, today } from '../data/mockData';
@@ -20,13 +20,13 @@ export default function TodayScreen({ navigation }) {
                 <AppText variant="title">Welcome to Easy Fit!</AppText>
             </View>
 
-            <Card style={styles.goal}>
+            {/* <Card style={styles.goal}>
                 <ProgressBar
                     label="Daily goal"
                     valueLabel={`${today.completed} of ${today.total} workouts`}
                     progress={today.completed / today.total}
                 />
-            </Card>
+            </Card> */}
 
             <SectionHeader title="Today's schedule" actionLabel="Add" />
             {today.schedule.map((item) => (
