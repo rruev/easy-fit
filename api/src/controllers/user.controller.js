@@ -5,8 +5,7 @@ import { getErrors } from "../utils/errors.util.js";
 export const update = async (req, res) => {
     const userId = req.params.id;
     try {
-        const user = await updateUserSchema.validateAsync(req.body);
-        console.log(user);
+        const user = await updateUserSchema.parseAsync(req.body);
         const updatedUser = await userService.update(userId, user);
         res.json({
             id: updatedUser.id,

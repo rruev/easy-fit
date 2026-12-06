@@ -31,7 +31,7 @@ export default function ProfileScreen({ navigation }) {
     return (
         <Screen scroll>
             <View style={styles.header}>
-                <Avatar name={user.email} />
+                <Avatar name={user.email} uri={user.photoUrl} />
                 <AppText variant="heading">{user.name || user.email}</AppText>
                 <AppText muted>{user.email}</AppText>
             </View>
