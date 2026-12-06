@@ -17,4 +17,5 @@ export const userRegisterSchema = z.object({
 export const updateUserSchema = z.object({
     email: z.email().optional(),
     password: z.string().min(6).optional(),
+    photoUrl: z.string().optional()
 });

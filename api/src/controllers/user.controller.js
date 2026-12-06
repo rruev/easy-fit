@@ -6,10 +6,12 @@ export const update = async (req, res) => {
     const userId = req.params.id;
     try {
         const user = await updateUserSchema.validateAsync(req.body);
+        console.log(user);
         const updatedUser = await userService.update(userId, user);
         res.json({
             id: updatedUser.id,
-            email: updatedUser.email
+            email: updatedUser.email,
+            photoUrl: updatedUser.photoUrl
         });
     } catch (error) {
         res.status(400).json({ error: getErrors(error) });

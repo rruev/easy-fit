@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, ScrollView } from 'react-native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
@@ -30,47 +30,49 @@ export default function WeekScreen({ navigation }) {
         navigation.navigate('TimerNavigator', { screen: 'AddWorkout' });
 
     return (
-        <Screen scroll={true}>
-            <View style={styles.content}>
-                <SectionHeader title="Unscheduled" actionLabel="Add" onActionPress={openAddWorkout} />
-                {loading && <ActivityIndicator size="small" color={colors.primary} />}
-                {!loading && unscheduled.length === 0 ? (
-                    <Card>
-                        <AppText muted>All your workouts are scheduled.</AppText>
-                    </Card>
-                ) : (
-                    unscheduled.map((workout) => (
-                        <ScheduleItem
-                            key={workout.scheduleWorkoutId}
-                            scheduleWorkoutId={workout.scheduleWorkoutId}
-                            workout={workout.workout}
-                            status={workout.completed}
-                            onPress={() => openWorkout(workout.workout.id)}
-                        />
-                    ))
-                )}
+        <Screen>
+            <ScrollView>
+                <View style={styles.content}>
+                    <SectionHeader title="Unscheduled" actionLabel="Add" onActionPress={openAddWorkout} />
+                    {loading && <ActivityIndicator size="small" color={colors.primary} />}
+                    {!loading && unscheduled.length === 0 ? (
+                        <Card>
+                            <AppText muted>All your workouts are scheduled.</AppText>
+                        </Card>
+                    ) : (
+                        unscheduled.map((workout) => (
+                            <ScheduleItem
+                                key={workout.scheduleWorkoutId}
+                                scheduleWorkoutId={workout.scheduleWorkoutId}
+                                workout={workout.workout}
+                                status={workout.completed}
+                                onPress={() => openWorkout(workout.workout.id)}
+                            />
+                        ))
+                    )}
 
-                <DaySelector days={weekDays} selectedKey={selectedDay} onSelect={setSelectedDay} />
-            </View>
+                    <DaySelector days={weekDays} selectedKey={selectedDay} onSelect={setSelectedDay} />
+                </View>
 
-            <View style={styles.content}>
-                <SectionHeader title={selectedDayLabel} />
-                {dayItems.length === 0 ? (
-                    <Card>
-                        <AppText muted>Nothing scheduled. Enjoy your rest day!</AppText>
-                    </Card>
-                ) : (
-                    dayItems.map((item) => (
-                        <ScheduleItem
-                            key={item.scheduleWorkoutId ?? item.workout.id}
-                            scheduleWorkoutId={item.scheduleWorkoutId}
-                            workout={item.workout}
-                            status={item.completed}
-                            onPress={() => openWorkout(item.workout.id)}
-                        />
-                    ))
-                )}
-            </View>
+                <View style={styles.content}>
+                    <SectionHeader title={selectedDayLabel} />
+                    {dayItems.length === 0 ? (
+                        <Card>
+                            <AppText muted>Nothing scheduled. Enjoy your rest day!</AppText>
+                        </Card>
+                    ) : (
+                        dayItems.map((item) => (
+                            <ScheduleItem
+                                key={item.scheduleWorkoutId ?? item.workout.id}
+                                scheduleWorkoutId={item.scheduleWorkoutId}
+                                workout={item.workout}
+                                status={item.completed}
+                                onPress={() => openWorkout(item.workout.id)}
+                            />
+                        ))
+                    )}
+                </View>
+            </ScrollView>
         </Screen>
     );
 }

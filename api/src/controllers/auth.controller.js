@@ -39,6 +39,7 @@ export const login = async (req, res) => {
         res.status(200).json({
             id: user.id,
             email: user.email,
+            photoUrl: user.photoUrl,
         });
     } catch (error) {
         const errors = getErrors(error);
@@ -64,6 +65,7 @@ export const getUser = async (req, res) => {
         res.status(200).json({
             id: user.id,
             email: user.email,
+            photoUrl: user.photoUrl,
         });
     } catch (error) {
         const errors = getErrors(error);

@@ -4,7 +4,7 @@ import Icon from '@expo/vector-icons/MaterialIcons';
 import ScheduleNavigator from './ScheduleNavigator';
 import WorkoutsScreen from '../screens/WorkoutsScreen';
 import DashboardScreen from '../screens/DashboardScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+import ProfileNavigator from './ProfileNavigator';
 
 const Tab = createBottomTabNavigator();
 
@@ -39,13 +39,14 @@ export default function HomeNavigator() {
                 }}
             /> */}
             <Tab.Screen 
-                name="Profile" 
-                component={ProfileScreen}
+                name="UserProfile" 
+                component={ProfileNavigator}
                 options={{
                     tabBarIcon: ({ color, size }) => (
                         <Icon name="person" color={color} size={size} />
-                    )
-                }}
+                    ),
+                headerShown: false
+            }}  
             />
         </Tab.Navigator>
     );

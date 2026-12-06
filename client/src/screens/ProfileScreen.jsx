@@ -1,4 +1,4 @@
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useUser } from '../hooks/useUser';
 
 import Screen from '../components/Screen';
@@ -7,9 +7,10 @@ import Avatar from '../components/Avatar';
 import Card from '../components/Card';
 import ListRow from '../components/ListRow';
 import Button from '../components/Button';
+
 import { spacing } from '../theme';
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
     const { user, logout, deleteAccount } = useUser();
 
     const handleLogout = async () => {
@@ -37,7 +38,7 @@ export default function ProfileScreen() {
 
             <Card>
                 <ListRow icon="edit" label="Edit profile" />
-                <ListRow icon="photo-camera" label="Change avatar" />
+                <ListRow icon="photo-camera" label="Change avatar" onPress={() => navigation.navigate('ChangePhoto')} />
             </Card>
 
             <Button title="Log out" variant="secondary" icon="logout" onPress={handleLogout} />
