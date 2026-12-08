@@ -2,13 +2,14 @@
 
 ### Training manager for planning your workouts and scheduling them through the week
 
-## Download
-
-Android app: [EasyFit.apk](https://github.com/rruev/easy-fit/releases/latest) - Click the link and the file will be under Assets with the name `EasyFit.apk`
 
 The app works on Android only. If Play Protect shows a warning, choose **Install anyway**. The app isn't published in the Play Store, so this is normal.
 
 Create your own exercises and workouts, organize them in categories, and schedule them on the days of the week. The app shows what is planned for today and lets you move workouts between days with drag and drop.
+
+## Download
+
+Android app: [EasyFit.apk](https://github.com/rruev/easy-fit/releases/latest) - Click the link and the file will be under Assets with the name `EasyFit.apk`
 
 # User Access & Permissions
 
