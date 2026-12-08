@@ -5,6 +5,10 @@ export const userLoginSchema = z.object({
     password: z.string(),
 });
 
+export const refreshTokenSchema = z.object({
+    refreshToken: z.string().min(1),
+});
+
 export const userRegisterSchema = z.object({
     email: z.email().max(255),
     password: z.string().min(6, "Password must be at least 6 characters"),

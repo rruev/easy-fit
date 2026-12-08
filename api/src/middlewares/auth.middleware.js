@@ -1,22 +1,16 @@
 import { verifyToken } from '../utils/token.util.js';
 
 export const authMiddleware = (req, res, next) => {
-    const token = req.cookies['auth-token']
+    const [scheme, token] = (req.headers.authorization || '').split(' ');
 
-    if (!token) {
+    if (scheme !== 'Bearer' || !token) {
         return next();
     }
 
     try {
-        const decoded = verifyToken(token);
-        req.user = decoded;
+        req.user = verifyToken(token);
     } catch (error) {
-        res.clearCookie('auth-token', {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'None'
-        });
-        return res.status(400).json({ message: 'Invalid token.' });
+        req.user = undefined;
     }
 
     next();

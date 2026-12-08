@@ -1,5 +1,6 @@
+import { useCallback } from 'react';
 import { View, StyleSheet, Alert, ActivityIndicator } from 'react-native';
-import { useUser } from '../hooks/useUser';
+import { useFocusEffect } from '@react-navigation/native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
@@ -8,10 +9,11 @@ import Card from '../components/Card';
 import ListRow from '../components/ListRow';
 import Button from '../components/Button';
 
+import { useUser } from '../hooks/useUser';
 import { spacing } from '../theme';
 
 export default function ProfileScreen({ navigation }) {
-    const { user, logout, deleteAccount } = useUser();
+    const { user, logout, deleteAccount, loading } = useUser();
 
     const handleLogout = async () => {
         await logout();
@@ -30,19 +32,23 @@ export default function ProfileScreen({ navigation }) {
 
     return (
         <Screen scroll>
-            <View style={styles.header}>
-                <Avatar name={user.email} uri={user.photoUrl} />
-                <AppText variant="heading">{user.name || user.email}</AppText>
-                <AppText muted>{user.email}</AppText>
-            </View>
+            {loading ? (
+                <ActivityIndicator size="large" />
+            ) : (
+                <View style={styles.header}>
+                    <Avatar name={user.email} uri={user.photoUrl} />
+                    <AppText variant="heading">{user.name || user.email}</AppText>
+                    {/* <AppText muted>{user.email}</AppText> */}
+                </View>
+            )}
 
             <Card>
-                <ListRow icon="edit" label="Edit profile" />
-                <ListRow icon="photo-camera" label="Change avatar" onPress={() => navigation.navigate('ChangePhoto')} />
+                {/* <ListRow icon="edit" label="Edit profile" /> */}
+                <ListRow icon="photo-camera" label="Change profile photo" onPress={() => navigation.navigate('ChangePhoto')} />
             </Card>
 
-            <Button title="Log out" variant="secondary" icon="logout" onPress={handleLogout} />
-            <Button title="Delete account" variant="danger" icon="delete-outline" onPress={handleDeleteAccount} />
+            <Button title="Log out" variant="secondary" icon="logout" onPress={handleLogout} loading={loading} />
+            <Button title="Delete account" variant="danger" icon="delete-outline" onPress={handleDeleteAccount} loading={loading} />
         </Screen>
     );
 }

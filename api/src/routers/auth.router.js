@@ -7,6 +7,7 @@ const authRouter = Router();
 
 authRouter.post("/login", isGuest, authController.login);
 authRouter.post("/register", isGuest, authController.register);
+authRouter.post("/refresh", authController.refresh);
 authRouter.post("/logout", isAuthenticated, authController.logout);
 authRouter.get("/me", isAuthenticated, authController.getUser);
 

@@ -16,7 +16,7 @@ export default function ScheduleNavigator() {
             <Tab.Screen
                 name="ThisWeek"
                 component={WeekScreen}
-                options={{ title: 'This Week' }}
+                options={{ title: 'This Week', swipeEnabled: false }}
             />
         </Tab.Navigator>
     );

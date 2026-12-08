@@ -14,8 +14,8 @@ import { colors, spacing } from '../theme';
 
 const PREVIEW_SIZE = 200;
 
-export default function ChangePhotoScreen() {
-    const { user, updateUser } = useUser();
+export default function ChangePhotoScreen({ navigation }) {
+    const { user, updateUser, loading } = useUser();
     const [cameraPermission, requestCameraPermission] = useCameraPermissions();
     const [mediaLibraryPermission, requestMediaLibraryPermission] = useMediaLibraryPermissions();
     const [photo, setPhoto] = useState(null);
@@ -47,12 +47,18 @@ export default function ChangePhotoScreen() {
     const handleSavePhoto = async () => {
         if (!photo) return;
         try {
-            const dest = new File(Paths.document, `avatar-${user.id}.jpg`);
-            if (dest.exists) dest.delete();
+            const dest = new File(Paths.document, `avatar-${user.id}-${Date.now()}.jpg`);
             new File(photo.uri).copy(dest);
-            console.log(dest.uri);
 
+            const oldUri = user.photoUrl;
             await updateUser(user.id, { photoUrl: dest.uri });
+
+            if (oldUri?.startsWith(Paths.document.uri)) {
+                const oldFile = new File(oldUri);
+                if (oldFile.exists) oldFile.delete();
+            }
+
+            navigation.goBack();
         } catch (error) {
             console.error(error);
         }
@@ -81,7 +87,7 @@ export default function ChangePhotoScreen() {
             {photo && (
                 <View style={styles.actions}>
                     {/* No backend support yet, so saving is intentionally a no-op */}
-                    <Button title="Save Photo" icon="check" onPress={handleSavePhoto} />
+                    <Button title="Save Photo" icon="check" onPress={handleSavePhoto} loading={loading} />
                     <Button title="Discard" icon="delete-outline" variant="danger" onPress={() => setPhoto(null)} />
                 </View>
             )}

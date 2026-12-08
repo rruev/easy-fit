@@ -1,9 +1,9 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Image } from 'react-native';
 
 import AppText from './AppText';
 import { colors } from '../theme';
 
-export default function Avatar({ name, size = 80 }) {
+export default function Avatar({ name, size = 80, uri }) {
     const initials = name
         .split(' ')
         .map((part) => part[0])
@@ -18,9 +18,13 @@ export default function Avatar({ name, size = 80 }) {
                 { width: size, height: size, borderRadius: size / 2 },
             ]}
         >
-            <AppText style={{ fontSize: size * 0.36, fontWeight: '800' }} color={colors.onPrimary}>
-                {initials}
-            </AppText>
+            {uri ? (
+                <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+            ) : (
+                <AppText style={{ fontSize: size * 0.36, fontWeight: '800' }} color={colors.onPrimary}>
+                    {initials}
+                </AppText>
+            )}
         </View>
     );
 }

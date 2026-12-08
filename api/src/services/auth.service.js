@@ -1,13 +1,34 @@
 import bcrypt from "bcrypt";
 
 import { userService } from "./index.js";
-import { generateToken } from "../utils/token.util.js";
+import { generateTokens, verifyRefreshToken } from "../utils/token.util.js";
+
+const invalidRefreshToken = () => {
+    const error = new Error("Invalid refresh token");
+    error.name = 'InvalidRefreshToken';
+    return error;
+};
 
 export const register = async (data) => {
     const hashedPassword = await bcrypt.hash(data.password, 10);
     const user = await userService.create({ ...data, password: hashedPassword });
-    const token = generateToken(user);
-    return { user, token };
+    return { user, ...generateTokens(user) };
+};
+
+export const refresh = async (refreshToken) => {
+    let payload;
+    try {
+        payload = verifyRefreshToken(refreshToken);
+    } catch {
+        throw invalidRefreshToken();
+    }
+
+    const user = await userService.findById(payload.id);
+    if (!user) {
+        throw invalidRefreshToken();
+    }
+
+    return { user, ...generateTokens(user) };
 };
 
 export const login = async (data) => {
@@ -24,6 +45,5 @@ export const login = async (data) => {
         error.name = 'InvalidPassword';
         throw error;
     }
-    const token = generateToken(user);
-    return { user, token };
+    return { user, ...generateTokens(user) };
 };

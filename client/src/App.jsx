@@ -1,8 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, View } from 'react-native';
 
 import { NavigationContainer } from '@react-navigation/native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { navigationTheme } from './theme';
+import { colors, navigationTheme } from './theme';
 import { UserProvider } from './contexts/UserContext';
 import { useUser } from './hooks/useUser';
 
@@ -10,7 +12,17 @@ import RootNavigator from './navigators/RootNavigator';
 import AuthNavigator from './navigators/AuthNavigator';
 
 function Navigation() {
-    const { user } = useUser();
+    const { user, initializing } = useUser();
+
+    // Don't render any screen until the stored session has been restored (or rejected).
+    if (initializing) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
+    }
+
     return (
         <NavigationContainer theme={navigationTheme}>
             {user ? <RootNavigator /> : <AuthNavigator />}
@@ -20,11 +32,11 @@ function Navigation() {
 
 export default function App() {
     return (
-        <>
+        <GestureHandlerRootView style={{ flex: 1 }}>
             <StatusBar style="light" />
             <UserProvider>
                 <Navigation />
             </UserProvider>
-        </>
+        </GestureHandlerRootView>
     );
 }
