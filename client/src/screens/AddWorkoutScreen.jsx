@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet, View, Pressable, ActivityIndicator } from 'react-native';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import Icon from '@expo/vector-icons/MaterialIcons';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -16,6 +16,8 @@ import { colors, radius, spacing } from '../theme';
 export default function AddWorkoutScreen({ navigation }) {
     const { items: workouts, loading, fetchItems } = useItem(workoutService);
     const { schedule, createOrUpdate, loading: scheduleLoading } = useSchedule();
+
+    const [addId, setAddId] = useState(null);
 
     useFocusEffect(
         useCallback(() => {
@@ -45,10 +47,10 @@ export default function AddWorkoutScreen({ navigation }) {
                         <WorkoutCard workout={item} details={false} />
                         <Pressable
                             style={styles.addButton}
-                            onPress={() => handleAddWorkout(item.id)}
+                            onPress={() => { setAddId(item.id); handleAddWorkout(item.id); }}
                             disabled={scheduleLoading || !schedule}
                         >
-                            {scheduleLoading || !schedule ? (
+                            {(scheduleLoading || !schedule) && addId === item.id ? (
                                 <ActivityIndicator size="small" color={colors.onPrimary} />
                             ) : (
                                 <>

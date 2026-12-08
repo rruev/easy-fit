@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
@@ -11,7 +11,7 @@ import useSchedule from '../hooks/useSchedule';
 import { spacing } from '../theme';
 
 export default function TodayScreen({ navigation }) {
-    const { schedule } = useSchedule();
+    const { schedule, loading } = useSchedule();
 
     const today = new Date().toLocaleDateString('en-GB', {
         weekday: 'long',
@@ -25,7 +25,7 @@ export default function TodayScreen({ navigation }) {
         navigation.navigate('TimerNavigator', { screen: 'WorkoutDetails', params: { isTimerNav: true, workoutId } });
 
     return (
-        <Screen scroll>
+        <Screen scroll onRefresh={null}>
             <View style={styles.header}>
                 <AppText variant="caption" muted>{today.toUpperCase()}</AppText>
                 <AppText variant="title">Welcome to Easy Fit!</AppText>
@@ -40,7 +40,9 @@ export default function TodayScreen({ navigation }) {
             </Card> */}
 
             <SectionHeader title="Today's schedule" />
-            {todayWorkouts.length === 0 ? (
+            {loading ? (
+                <ActivityIndicator size="large" color="#0000ff" />
+            ) : todayWorkouts.length === 0 ? (
                 <Card>
                     <AppText muted>No workouts scheduled for today.</AppText>
                 </Card>

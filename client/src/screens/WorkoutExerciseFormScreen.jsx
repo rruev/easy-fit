@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Screen from '../components/Screen';
 import AppText from '../components/AppText';
 import { useEffect, useState } from 'react';
-import TextField from '../components/TextField';
+import NumberField from '../components/NumberField';
 import Button from '../components/Button';
 import { spacing } from '../theme';
 
@@ -31,27 +31,9 @@ export default function WorkoutExerciseFormScreen({ route, navigation }) {
                 <AppText muted>Configure this exercise for your workout.</AppText>
             </View>
 
-            <TextField
-                label="Sets"
-                keyboardType="numeric"
-                placeholder="e.g. 3"
-                value={sets}
-                onChangeText={setSets}
-            />
-            <TextField
-                label="Reps"
-                keyboardType="numeric"
-                placeholder="e.g. 10"
-                value={repsValue}
-                onChangeText={setRepsValue}
-            />
-            <TextField
-                label="Rest (seconds)"
-                keyboardType="numeric"
-                placeholder="e.g. 60"
-                value={rest}
-                onChangeText={setRest}
-            />
+            <NumberField label="Sets" value={sets} onChange={setSets} min={1} max={20} placeholder="e.g. 3" />
+            <NumberField label="Reps" value={repsValue} onChange={setRepsValue} min={1} max={100} placeholder="e.g. 10" />
+            <NumberField label="Rest (seconds)" value={rest} onChange={setRest} min={0} max={600} step={5} placeholder="e.g. 60" />
 
             <Button
                 title={mode === 'edit' ? 'Save changes' : 'Add exercise'}

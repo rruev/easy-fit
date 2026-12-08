@@ -1,4 +1,4 @@
-import { FlatList, ScrollView, StyleSheet, View, ActivityIndicator, Alert } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { spacing } from '../theme';
@@ -20,6 +20,7 @@ export default function ExercisesScreen({ navigation }) {
     const { categories, loading: categoriesLoading } = useCategories(exerciseCategoriesService);
     const [selectedCategory, setSelectedCategory] = useState('');
     const [search, setSearch] = useState('');
+    const [refreshing, setRefreshing] = useState(false);
 
     useFocusEffect(
         useCallback(() => {
@@ -57,11 +58,20 @@ export default function ExercisesScreen({ navigation }) {
         );
     };
 
+    const onRefresh = async () => {
+        setRefreshing(true);
+        await fetchItems({ search: search, category: selectedCategory });
+        setRefreshing(false);
+    };
+
     return (
         <Screen edges={['left', 'right', 'bottom']}>
             <FlatList
                 data={items.exercises}
                 keyExtractor={(exercise) => exercise.id}
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }
                 renderItem={({ item }) => (
                     <ExerciseListItem
                         exercise={item}

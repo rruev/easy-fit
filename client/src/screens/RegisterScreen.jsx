@@ -20,6 +20,24 @@ export default function RegisterScreen({ navigation }) {
     const [confirmPassword, setConfirmPassword] = useState('');
 
     const handleCreateAccount = async () => {
+                if (!email) {
+            setError({ email: 'Email is required' });
+            return;
+        }
+
+        if (!password) {
+            setError({ password: 'Password is required' });
+            return;
+        } else if (password.length < 6) {
+            setError({ password: 'Password must be at least 6 characters' });
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setError({ confirmPassword: 'Passwords do not match' });
+            return;
+        }
+        
         setLoading(true);
         try {
             setError(null);

@@ -16,6 +16,19 @@ export default function LoginScreen({ navigation }) {
     const [loading, setLoading] = useState(false);
 
     const handleLogin = async () => {
+        if (!email) {
+            setError({ email: 'Email is required' });
+            return;
+        }
+
+        if (!password) {
+            setError({ password: 'Password is required' });
+            return;
+        } else if (password.length < 6) {
+            setError({ password: 'Password must be at least 6 characters' });
+            return;
+        }
+        
         setLoading(true);
         try {
             setError(null);

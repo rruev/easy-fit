@@ -10,8 +10,8 @@ export const ScheduleProvider = ({ children }) => {
     
         const fetchSchedule = useCallback(async () => {
             try {
-                const data = await scheduleService.getSchedule();
                 setLoading(true);
+                const data = await scheduleService.getSchedule();
                 setError(null);
                 if (data) setSchedule(data);
             } catch (error) {

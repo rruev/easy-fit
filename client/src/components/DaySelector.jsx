@@ -1,35 +1,17 @@
 import { View, Pressable, StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import AppText from './AppText';
 import { colors, radius, spacing } from '../theme';
 
-// hoverDay: shared value with the day index under the dragged item (-1 for none)
-// chipRefs: ref whose .current array receives each chip's view, used to measure drop zones
 // markers: array indexed like days, each entry a list of workout colors scheduled on that day
-function DayChip({ index, hoverDay, chipRefs, children }) {
-    const animatedStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: withTiming(hoverDay?.value === index ? 1.12 : 1, { duration: 120 }) }],
-    }));
-
-    return (
-        <Animated.View
-            ref={(el) => { if (chipRefs) chipRefs.current[index] = el; }}
-            style={[styles.chip, animatedStyle]}
-        >
-            {children}
-        </Animated.View>
-    );
-}
-
-export default function DaySelector({ days, selectedKey, onSelect, hoverDay, chipRefs, markers = [] }) {
+export default function DaySelector({ days, selectedKey, onSelect, markers = [] }) {
     return (
         <View style={styles.row}>
             {days.map((day, index) => {
                 const selected = day.key === selectedKey;
 
                 return (
-                    <DayChip key={day.key} index={index} hoverDay={hoverDay} chipRefs={chipRefs}>
+                    <View key={day.key} style={styles.chip}>
                         <Pressable
                             onPress={() => onSelect?.(day.key)}
                             style={[styles.day, selected && styles.daySelected]}
@@ -55,7 +37,7 @@ export default function DaySelector({ days, selectedKey, onSelect, hoverDay, chi
                                 ))}
                             </View>
                         </Pressable>
-                    </DayChip>
+                    </View>
                 );
             })}
         </View>

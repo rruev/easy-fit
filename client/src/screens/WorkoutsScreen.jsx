@@ -1,4 +1,4 @@
-import { FlatList, ScrollView, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View, ActivityIndicator, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -19,6 +19,7 @@ export default function WorkoutsScreen({ navigation }) {
     const { items: workouts, loading: workoutsLoading, fetchItems } = useItem(workoutService);
     const { categories, loading: categoriesLoading } = useCategories(workoutCategoriesService);
     const [selectedCategory, setSelectedCategory] = useState('');
+    const [refreshing, setRefreshing] = useState(false);
 
     useFocusEffect(
         useCallback(() => {
@@ -35,12 +36,21 @@ export default function WorkoutsScreen({ navigation }) {
     const openAddEdit = () =>
         navigation.navigate('WorkoutNavigator', { screen: 'AddEditWorkout' });
 
+    const onRefresh = () => {
+        setRefreshing(true);
+        fetchItems({ category: selectedCategory });
+        setRefreshing(false);
+    };
+
     return (
         <Screen>
             <FlatList
                 data={workouts}
                 keyExtractor={(workout) => workout.id}
                 renderItem={({ item }) => <WorkoutCard workout={item} onPress={() => openDetails(item.id)} />}
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }
                 ListHeaderComponent={
                     <View style={styles.header}>
                         <NavCard

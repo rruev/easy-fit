@@ -1,4 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { NavigationContainer } from '@react-navigation/native';
@@ -31,6 +33,10 @@ function Navigation() {
 }
 
 export default function App() {
+    useEffect(() => {
+        SystemUI.setBackgroundColorAsync(colors.background);
+    }, []);
+
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
             <StatusBar style="light" />
