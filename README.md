@@ -6,6 +6,16 @@
 
 Android app: [EasyFit.apk](https://github.com/rruev/easy-fit/releases/latest)
 
+### How to download and install
+
+1. Open the [releases page](https://github.com/rruev/easy-fit/releases/latest) on your Android phone.
+2. Under **Assets**, tap `EasyFit.apk` to download it. If the file is a `.zip`, unzip it first.
+3. Open the downloaded file. You can find it in the notification or in the **Downloads** folder.
+4. If the phone says it can't install apps from this source, tap **Settings** and turn on **Allow from this source** for the browser or the file manager you used. Then go back and tap **Install**.
+5. Tap **Open** and register an account or log in.
+
+The app works on Android only. If Play Protect shows a warning, choose **Install anyway**. The app isn't published in the Play Store, so this is normal.
+
 Create your own exercises and workouts, organize them in categories, and schedule them on the days of the week. The app shows what is planned for today and lets you move workouts between days with drag and drop.
 
 # User Access & Permissions
