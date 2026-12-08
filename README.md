@@ -4,15 +4,7 @@
 
 ## Download
 
-Android app: [EasyFit.apk](https://github.com/rruev/easy-fit/releases/latest)
-
-### How to download and install
-
-1. Open the [releases page](https://github.com/rruev/easy-fit/releases/latest) on your Android phone.
-2. Under **Assets**, tap `EasyFit.apk` to download it. If the file is a `.zip`, unzip it first.
-3. Open the downloaded file. You can find it in the notification or in the **Downloads** folder.
-4. If the phone says it can't install apps from this source, tap **Settings** and turn on **Allow from this source** for the browser or the file manager you used. Then go back and tap **Install**.
-5. Tap **Open** and register an account or log in.
+Android app: [EasyFit.apk](https://github.com/rruev/easy-fit/releases/latest) - Click the link and the file will be under Assets with the name `EasyFit.apk`
 
 The app works on Android only. If Play Protect shows a warning, choose **Install anyway**. The app isn't published in the Play Store, so this is normal.
 
